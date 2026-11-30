@@ -35,6 +35,21 @@
     if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
   }, { passive: true });
   if (head) head.addEventListener('focusin', function () { head.classList.remove('is-hidden'); });
+
+  /* ---- Torna su (visibile da telefono e tablet, vedi style.css) ---- */
+  var toTop = document.querySelector('.mm-totop');
+  if (toTop) {
+    toTop.hidden = false;
+    var showTop = function () { toTop.classList.toggle('is-visible', window.scrollY > window.innerHeight * 1.2); };
+    window.addEventListener('scroll', showTop, { passive: true });
+    showTop();
+    toTop.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      var mark = document.querySelector('.mm-head .mm-mark a');
+      if (mark) mark.focus({ preventScroll: true });
+    });
+  }
   onScroll();
 
   if (reduce || !('IntersectionObserver' in window)) return;
@@ -93,7 +108,7 @@
       }
       el.classList.add('is-in');
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
   main.querySelectorAll('.mm-reveal, .mm-rise, .mm-split').forEach(function (el) { io.observe(el); });
 
   // Il browser non carica da solo un'immagine «lazy» finché è nascosta dalla maschera:

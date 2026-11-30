@@ -21,6 +21,7 @@ Text Domain: modo-milano
 	--ink: #1A272B; --ink-2: #4E5A5D; --bronze: #6E5638;
 	--line: rgba(26, 39, 43, .14); --line-strong: rgba(26, 39, 43, .62);
 	--disp: "Italiana", "Didot", Georgia, serif; --sans: "Hanken Grotesk", system-ui, sans-serif;
+	--mark: "Archivo", "Hanken Grotesk", system-ui, sans-serif;
 	--pad: clamp(20px, 4.2vw, 64px); --gap: clamp(14px, 2vw, 28px);
 	--sec: clamp(88px, 12vh, 150px); --head-h: 76px;
 	--ease: cubic-bezier(.22, .61, .36, 1);
@@ -106,7 +107,10 @@ p { margin: 0; text-wrap: pretty; }
 	background: var(--mm-head-bg, rgba(231, 221, 204, .94)); border-bottom: 1px solid transparent; transition: border-color .3s;
 }
 .mm-head-wrap.is-scrolled .mm-head { border-bottom-color: var(--line); }
-.mm-mark { margin: 0 auto 0 0 !important; font: 400 19px/1 var(--disp); letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
+/* WordPress mette 20px sopra ogni figlio dopo il primo: nella testata spostava il menu in basso */
+.mm-head > * { margin-block: 0 !important; }
+/* Logo: il marchio della bozza 2 (Archivo largo, maiuscolo), leggibile anche piccolo */
+.mm-mark { margin: 0 auto 0 0 !important; font: 500 15px/1 var(--mark); font-variation-settings: "wdth" 125; font-stretch: 125%; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .mm-mark a { text-decoration: none; }
 .mm-nav { font-size: 14.5px; font-weight: 400; --wp--style--block-gap: 30px; gap: 30px; }
 .mm-nav .wp-block-navigation-item__content { text-decoration: none; padding: 6px 0; }
@@ -114,15 +118,29 @@ p { margin: 0; text-wrap: pretty; }
 .mm-nav .current-menu-item > a, .mm-nav [aria-current="page"] { text-decoration: underline; }
 .mm-head__cta .wp-block-button__link { min-height: 40px; padding: 0 18px; font-size: 14px; }
 .mm-nav .wp-block-navigation__responsive-container-open { padding: 8px 0; }
-.mm-nav .wp-block-navigation__responsive-container.is-menu-open { background: var(--sand) !important; color: var(--ink) !important; padding: 22px var(--pad) !important; }
+.mm-nav .wp-block-navigation__responsive-container.is-menu-open { background: var(--sand) !important; color: var(--ink) !important; padding: 20px var(--pad) !important; }
 .mm-nav .is-menu-open .wp-block-navigation__responsive-container-content { padding-top: 64px !important; align-items: flex-start !important; }
 .mm-nav .is-menu-open .wp-block-navigation__container { gap: 6px !important; align-items: flex-start !important; }
 .mm-nav .is-menu-open .wp-block-navigation-item__content { font: 400 40px/1.2 var(--disp) !important; }
 
 .mm-foot { padding: clamp(72px, 10vh, 120px) var(--pad) 40px; border-top: 1px solid var(--line); }
 .mm-foot__grid { display: grid; grid-template-columns: 5fr repeat(3, 2fr); gap: 40px var(--gap); margin: 56px 0 72px; }
-.mm-mark--foot { font-size: clamp(26px, 2.6vw, 40px); letter-spacing: .2em; line-height: 1.1; white-space: normal; margin: 0 0 14px !important; }
+.mm-mark--foot { font-size: clamp(20px, 2vw, 28px); line-height: 1.15; white-space: normal; margin: 0 0 14px !important; }
 .mm-foot__line { color: var(--ink-2); }
+.mm-foot .mm-link { font: inherit; color: inherit; }
+.mm-foot .mm-link::after { content: none; }
+
+/* Torna su: solo da telefono e tablet, compare dopo il primo schermo. Cerchio a filo come i glifi. */
+.mm-totop {
+	position: fixed; right: calc(var(--pad) - 4px); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+	display: none; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+	border: 1px solid var(--ink); background: rgba(252, 251, 248, .9); color: var(--ink);
+	opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .35s var(--ease), transform .35s var(--ease), background-color .2s, color .2s;
+}
+.mm-totop.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.mm-totop:active { background: var(--ink); color: var(--white); }
+@media (max-width: 899px) { .mm-totop:not([hidden]) { display: grid; } }
+@media (prefers-reduced-motion: reduce) { .mm-totop { transition: none; transform: none; } }
 .mm-foot__label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--bronze); margin: 0 0 14px; }
 .mm-foot__list { list-style: none; margin: 0; padding: 0; line-height: 2; }
 .mm-foot a { text-decoration: none; }
@@ -348,8 +366,30 @@ p { margin: 0; text-wrap: pretty; }
 }
 @media (max-width: 899px) {
 	.mm-head { gap: 16px; }
-	.mm-mark { font-size: 16px; }
-	.mm-hero, .mm-piece-hero { min-height: 0; padding-top: 28px; row-gap: 36px; }
+	.mm-mark { font-size: 14px; }
+
+	/* Ritmo verticale da telefono: 112px tra due sezioni (56 + 56), 28-40px dentro una sezione.
+	   Le sezioni sono griglie: i 20px che WordPress aggiunge sopra ogni blocco si sommavano agli spazi della griglia. */
+	:root { --sec: 56px; }
+	.mm-sec > *, .mm-hero > *, .mm-piece-hero > *, .mm-page-head > * { margin-block: 0 !important; }
+	.mm-main .wp-block-post-content > *, .mm-main > * { margin-block: 0 !important; }
+	.mm-texture > * + *, .mm-index > * + *, .mm-makers-sec > * + *, .mm-others-sec > * + * { margin-top: 40px !important; }
+	.mm-others { margin-top: 0; }
+	.mm-page-head { padding: 48px var(--pad) 0; row-gap: 22px; }
+	.mm-archive-head { padding-bottom: var(--sec); }
+	.mm-hero, .mm-piece-hero { min-height: 0; padding: 24px var(--pad) 0; row-gap: 40px; }
+	.mm-intro { row-gap: 40px; }
+	.mm-chapter { row-gap: 32px; }
+	.mm-chapter > .mm-chapter__aside + .mm-chapter__text { margin-top: 8px !important; }
+	.mm-mirror, .mm-designer, .mm-details { row-gap: 32px; }
+	.mm-contact { row-gap: 40px; }
+	.mm-closing { row-gap: 28px; }
+	.mm-gallery { row-gap: 24px; }
+	.mm-next { gap: 32px; }
+	.mm-foot { padding-top: 64px; }
+	.mm-foot__grid { margin: 40px 0 48px; }
+	.mm-mark--foot { font-size: 20px; }
+	.mm-foot { padding-bottom: 96px; } /* l'ultima riga non finisce sotto «torna su» */
 	.mm-hero__text, .mm-hero__img, .mm-piece-hero__text, .mm-piece-hero__img { grid-column: 1 / -1; }
 	.mm-hero__img img, .mm-piece-hero__img img { width: 100%; max-height: none; aspect-ratio: 4 / 5; }
 	.mm-hero__img figcaption { text-align: left; }
@@ -370,6 +410,8 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-rows .wp-block-post-title { grid-column: 2; grid-row: 1; }
 	.mm-rows .wp-block-post-excerpt { grid-column: 2; grid-row: 2; }
 	.mm-catalogue__list > .wp-block-post > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+	.mm-catalogue { padding-bottom: var(--sec); }
+	.mm-catalogue__list { gap: 64px; }
 	.mm-catalogue__text { margin-top: 28px; }
 	.mm-others { grid-template-columns: 1fr 1fr; }
 	.mm-three { grid-template-columns: 1fr; }
@@ -382,4 +424,10 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-designer > figure { max-width: 420px; }
 	.mm-others { grid-template-columns: 1fr; }
 	.mm-gallery > .mm-g-third { grid-column: 1 / -1 !important; }
+}
+/* Da telefono e tablet le foto sono alte quanto lo schermo: scoprirle dal basso lasciava per un secondo
+   un vuoto proprio sotto il testo. Qui salgono con una dissolvenza breve; l'effetto a strati resta sul desktop. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+	.mm-js .mm-reveal img { clip-path: none; opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+	.mm-js .mm-reveal.is-in img { opacity: 1; transform: none; }
 }
