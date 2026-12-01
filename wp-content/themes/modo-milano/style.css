@@ -425,9 +425,33 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-others { grid-template-columns: 1fr; }
 	.mm-gallery > .mm-g-third { grid-column: 1 / -1 !important; }
 }
-/* Da telefono e tablet le foto sono alte quanto lo schermo: scoprirle dal basso lasciava per un secondo
-   un vuoto proprio sotto il testo. Qui salgono con una dissolvenza breve; l'effetto a strati resta sul desktop. */
+
+/* ==========================================================================
+   Scroll: movimento che segue il dito o la rotella
+   assets/mm.js dà a ogni elemento .mm-sx la variabile --p, da 0 (entra dal fondo
+   dello schermo) a 1 (esce in alto). Senza JS o con «riduci movimento» niente di questo.
+   ========================================================================== */
+.mm-frame { display: block; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+	/* La foto scorre piano dentro la sua cornice: è ingrandita del 12%, quindi non si scopre mai un bordo. */
+	.mm-js .mm-frame > img { scale: 1.12; translate: 0 calc((.5 - var(--p, .5)) * 7%); }
+	/* I glifi si disegnano da sinistra a destra. */
+	.mm-js .mm-draw { clip-path: inset(0 calc(100% - clamp(0%, (var(--p, 0) - .06) * 320%, 100%)) 0 0); }
+	/* Le parole si accendono una alla volta; tutte accese quando la frase è a metà schermo. */
+	.mm-js .mm-scrub .sw { opacity: clamp(.16, calc((var(--p, 0) - .1) * 2.8 * var(--n, 10) - var(--i, 0)), 1); }
+	/* Superfici: colonne a velocità diverse. */
+	.mm-js .mm-tex-grid > .mm-sx { translate: 0 calc((.5 - var(--p, .5)) * var(--drift, 0px)); }
+	.mm-tex-grid > :nth-child(2) { --drift: 70px; }
+	.mm-tex-grid > :nth-child(3) { --drift: 30px; }
+	.mm-tex-grid > :nth-child(4) { --drift: 110px; }
+}
+/* Da telefono e tablet le foto sono alte quanto lo schermo: scoprirle dal basso lasciava un vuoto
+   sotto il testo. Qui la cornice si apre ai lati e la foto si assesta mentre si scorre;
+   l'altezza resta piena, quindi nessun vuoto. Sul desktop resta l'effetto a strati. */
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-	.mm-js .mm-reveal img { clip-path: none; opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-	.mm-js .mm-reveal.is-in img { opacity: 1; transform: none; }
+	.mm-js .mm-reveal img { clip-path: none; transition: none; }
+	.mm-js .mm-reveal .mm-frame { --o: clamp(0, var(--p, 0) * 3.2, 1); clip-path: inset(0 calc((1 - var(--o)) * 11%)); }
+	.mm-js .mm-reveal .mm-frame > img { scale: calc(1.24 - var(--o) * .12); }
+	.mm-tex-grid > :nth-child(3) { --drift: 0px; }
+	.mm-tex-grid > :nth-child(4) { --drift: 70px; }
 }

@@ -132,4 +132,66 @@
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { el.classList.add('is-in'); }); });
     });
   }
+
+  /* ---- Movimento legato allo scroll ----
+     Ogni elemento .mm-sx riceve --p: 0 quando il suo bordo alto entra dal fondo dello schermo,
+     1 quando il bordo basso esce in alto. Cosa farne lo decide style.css («Scroll»). */
+
+  // Cornice attorno alle foto: la foto si muove dentro la cornice, la cornice (da telefono) si apre.
+  main.querySelectorAll('figure.mm-img, .mm-hero__img, .mm-piece-hero__img, .mm-catalogue__img').forEach(function (fig) {
+    var img = fig.querySelector('img');
+    if (!img || img.parentNode.classList.contains('mm-frame')) return;
+    var frame = document.createElement('span');
+    frame.className = 'mm-frame mm-sx';
+    img.parentNode.insertBefore(frame, img);
+    frame.appendChild(img);
+  });
+
+  // Frasi grandi e citazioni: le parole si accendono una alla volta seguendo lo scroll.
+  main.querySelectorAll('.mm-statement, .mm-quote p').forEach(function (el) {
+    if (el.children.length) return;
+    var words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'sw'; s.textContent = w; s.style.setProperty('--i', i);
+      el.appendChild(s);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    el.style.setProperty('--n', words.length);
+    el.classList.remove('mm-rise'); io.unobserve(el);
+    el.classList.add('mm-scrub', 'mm-sx');
+  });
+
+  // File di glifi: si disegnano da sinistra a destra.
+  document.querySelectorAll('.mm-glyphs').forEach(function (el) {
+    el.classList.remove('mm-rise'); io.unobserve(el);
+    el.classList.add('mm-draw', 'mm-sx');
+  });
+
+  // Griglia delle superfici: le colonne scorrono a velocità diverse.
+  main.querySelectorAll('.mm-tex-grid > *').forEach(function (el) { el.classList.add('mm-sx'); });
+
+  var live = new Set(), queued = false;
+  function paint() {
+    queued = false;
+    var vh = window.innerHeight;
+    live.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var p = (vh - r.top) / (vh + r.height);
+      el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4));
+    });
+  }
+  function tick() { if (!queued) { queued = true; window.requestAnimationFrame(paint); } }
+  var vio = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { live.add(e.target); } else { live.delete(e.target); }
+      // chi esce prende il valore finale, così non resta a metà se lo scroll è stato veloce
+      if (!e.isIntersecting) e.target.style.setProperty('--p', e.boundingClientRect.top < 0 ? '1' : '0');
+    });
+    tick();
+  }, { rootMargin: '10% 0px 10% 0px' });
+  document.querySelectorAll('.mm-sx').forEach(function (el) { vio.observe(el); });
+  window.addEventListener('scroll', tick, { passive: true });
+  window.addEventListener('resize', tick);
 })();
