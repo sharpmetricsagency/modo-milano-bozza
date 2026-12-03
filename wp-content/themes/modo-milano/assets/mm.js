@@ -114,14 +114,15 @@
 
   /* ---- I · Form: la cornice prende i simboli del depliant ----
      Le forme sono poligoni con lo stesso numero di punti, tutti partono dall'alto al centro in senso orario:
-     così una si trasforma nell'altra. Coordinate da 0 a 1 in una cornice 4:5. */
+     così una si trasforma nell'altra. Coordinate da 0 a 1 in una cornice 4:5.
+     Il contorno sta a distanza costante dalla foto (16px), anche nelle rientranze della lampada. */
   var faces = document.querySelector('.mm-faces');
   var facesSteps = faces ? Array.prototype.slice.call(faces.querySelectorAll('.mm-face')) : [];
-  var NP = 96, HALF = Math.PI / 2;
+  var NP = 96, HALF = Math.PI / 2, GAP = 16;
   var resample = function (pts) {
-    var L = [0], tot = 0, i;
-    for (i = 1; i <= pts.length; i++) {
-      var a = pts[i - 1], b = pts[i % pts.length];
+    var n = pts.length, L = [0], tot = 0, i;
+    for (i = 1; i <= n; i++) {
+      var a = pts[i - 1], b = pts[i % n];
       tot += Math.hypot(b[0] - a[0], (b[1] - a[1]) * 1.25);
       L.push(tot);
     }
@@ -129,8 +130,15 @@
     for (var k = 0; k < NP; k++) {
       var d = k / NP * tot;
       while (L[j + 1] < d) j++;
-      var p = pts[j], q = pts[(j + 1) % pts.length], t = (d - L[j]) / ((L[j + 1] - L[j]) || 1);
+      var p = pts[j], q = pts[(j + 1) % n], t = (d - L[j]) / ((L[j + 1] - L[j]) || 1);
       out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+    // Gli spigoli veri (non i punti degli archi) cadono esattamente su un punto: niente angoli smussati.
+    for (i = 0; i < n; i++) {
+      var p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      var a1 = Math.atan2((p1[1] - p0[1]) * 1.25, p1[0] - p0[0]), a2 = Math.atan2((p2[1] - p1[1]) * 1.25, p2[0] - p1[0]);
+      var turn = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1)));
+      if (turn > 0.35) out[Math.round(L[i] / tot * NP) % NP] = p1.slice();
     }
     return out;
   };
@@ -141,32 +149,80 @@
   };
   var SHAPES = {
     // arco con i lati dritti: la sedia vista dall'alto
-    arch: resample(arc(0.5, 0.4, 0.5, 0.4, -HALF, 0, 24).concat([[1, 1], [0, 1]], arc(0.5, 0.4, 0.5, 0.4, Math.PI, Math.PI + HALF, 24))),
+    arch: resample(arc(0.5, 0.4, 0.5, 0.4, -HALF, 0, 24).concat([[1, 1], [0, 1]], arc(0.5, 0.4, 0.5, 0.4, Math.PI, Math.PI + HALF, 24).slice(0, -1))),
     // la lampada: paralume a triangolo sopra la base a trapezio
     lamp: resample([[0.5, 0], [1, 0.45], [0.625, 0.45], [0.81, 1], [0.19, 1], [0.375, 0.45], [0, 0.45]]),
-    // il cerchio della fila del depliant (un cerchio vero, non un'ellisse)
-    circle: resample(arc(0.5, 0.5, 0.5, 0.4, -HALF, 3 * HALF, 64))
+    // lo scudo della fila (sopra dritto, sotto tondo): contiene la lampada alta senza tagliarla
+    shield: resample([[0.5, 0], [1, 0]].concat(arc(0.5, 0.6, 0.5, 0.4, 0, Math.PI, 48), [[0, 0]])),
+    // il cerchio della fila (un cerchio vero, non un'ellisse)
+    circle: resample(arc(0.5, 0.5, 0.5, 0.4, -HALF, 3 * HALF, 64).slice(0, -1))
   };
   var shapeOf = function (st) { var m = st.className.match(/mm-shape-(\w+)/); return SHAPES[m && m[1]] || SHAPES.circle; };
   var mix = function (a, b, t) { return a.map(function (p, i) { return [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t]; }); };
   var toClip = function (pts) { return 'polygon(' + pts.map(function (p) { return (p[0] * 100).toFixed(2) + '% ' + (p[1] * 100).toFixed(2) + '%'; }).join(',') + ')'; };
-  var toPoints = function (pts) { return pts.map(function (p) { return (p[0] * 100).toFixed(2) + ',' + (p[1] * 100).toFixed(2); }).join(' '); };
-  var outline = function (pts) {
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), pg = document.createElementNS(NS, 'polygon');
+  // Contorno spostato verso l'esterno di GAP pixel lungo la normale di ogni lato (spigolo vivo, limitato a 3×).
+  var offsetPoints = function (all, w, h) {
+    // Prima si tolgono i punti allineati dei lati dritti: vicino a una rientranza sposterebbero il contorno
+    // oltre l'angolo e le due linee si incrocerebbero. Restano gli spigoli e i punti degli archi.
+    var pts = all.filter(function (p1, i) {
+      var p0 = all[(i + all.length - 1) % all.length], p2 = all[(i + 1) % all.length];
+      var a1 = Math.atan2((p1[1] - p0[1]) * h, (p1[0] - p0[0]) * w), a2 = Math.atan2((p2[1] - p1[1]) * h, (p2[0] - p1[0]) * w);
+      return Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))) > 0.012;
+    });
+    if (pts.length < 3) pts = all;
+    var n = pts.length, out = [];
+    var nrm = function (a, b) { var dx = (b[0] - a[0]) * w, dy = (b[1] - a[1]) * h, l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; };
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      var a = nrm(p0, p1), b = nrm(p1, p2), mx = a[0] + b[0], my = a[1] + b[1], ml = Math.hypot(mx, my);
+      if (ml < 1e-6) { mx = a[0]; my = a[1]; ml = 1; }
+      mx /= ml; my /= ml;
+      var len = GAP / Math.max(0.34, mx * a[0] + my * a[1]);
+      out.push((p1[0] * w + mx * len).toFixed(1) + ',' + (p1[1] * h + my * len).toFixed(1));
+    }
+    return out.join(' ');
+  };
+  var NS = 'http://www.w3.org/2000/svg';
+  var outline = function () {
+    var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'mm-faces__line');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    pg.setAttribute('points', toPoints(pts));
-    svg.appendChild(pg);
+    svg.appendChild(document.createElementNS(NS, 'polygon'));
     return svg;
   };
-  // Il contorno a filo anche sulle finestre ferme (telefono, «riduci movimento»).
+  // Disegna il contorno di una forma attorno a un riquadro largo w e alto h (l'SVG sporge di 3×GAP per lato).
+  var drawOutline = function (svg, pts, w, h) {
+    if (!w || !h) return;
+    var m = GAP * 3;
+    svg.setAttribute('viewBox', (-m) + ' ' + (-m) + ' ' + (w + 2 * m) + ' ' + (h + 2 * m));
+    svg.firstChild.setAttribute('points', offsetPoints(pts, w, h));
+  };
+  // Inquadratura per forma (style.css: --z ingrandimento, --fx/--fy punto di riferimento): la foto entra intera.
+  var copyFrame = function (from, to) {
+    var cs = getComputedStyle(from);
+    ['--z', '--fx', '--fy'].forEach(function (v) { var x = cs.getPropertyValue(v).trim(); if (x) to.style.setProperty(v, x); });
+  };
+  // Finestre ferme (telefono, «riduci movimento»): la foto in un ritaglio con la sua forma, contorno a filo.
+  var still = [];
   facesSteps.forEach(function (st) {
-    var fig = st.querySelector('.mm-face__img');
-    if (fig) fig.appendChild(outline(shapeOf(st)));
+    var fig = st.querySelector('.mm-face__img'), img = fig && fig.querySelector('img');
+    if (!img) return;
+    var clip = document.createElement('span');
+    clip.className = 'mm-face__clip';
+    img.parentNode.insertBefore(clip, img);
+    clip.appendChild(img);
+    var svg = outline();
+    fig.appendChild(svg);
+    fig.classList.add('is-framed');
+    still.push([fig, svg, shapeOf(st)]);
   });
+  var drawStill = function () { still.forEach(function (f) { drawOutline(f[1], f[2], f[0].clientWidth, f[0].clientHeight); }); };
+  if (still.length) {
+    drawStill();
+    window.addEventListener('resize', drawStill);
+    if ('ResizeObserver' in window) { var sro = new ResizeObserver(drawStill); still.forEach(function (f) { sro.observe(f[0]); }); }
+  }
 
   if (reduce || !('IntersectionObserver' in window)) return;
 
@@ -250,7 +306,7 @@
   }
 
 
-  /* ---- I · Form sul desktop: capitolo fermo, la cornice passa dall'arco alla lampada al cerchio ----
+  /* ---- I · Form sul desktop: capitolo fermo, la cornice passa dall'arco alla lampada allo scudo ----
      La sezione si allunga (220% dello schermo di scroll) e il contenuto resta fermo con position: sticky. */
   if (faces && facesSteps.length > 1) {
     var stepsWrap = faces.querySelector('.mm-faces__steps');
@@ -273,12 +329,13 @@
       var c = src.cloneNode(true);
       c.removeAttribute('class'); c.removeAttribute('loading'); c.alt = '';
       c.style.opacity = i ? '0' : '1';
+      copyFrame(st, c);
       clipEl.appendChild(c);
       layers.push(c);
     });
-    var line = outline(shapes[0]);
+    var line = outline();
     win.appendChild(line);
-    var lineP = line.querySelector('polygon'), countEl = stage.querySelector('.mm-faces__count'), barEl = stage.querySelector('.mm-faces__bar i');
+    var countEl = stage.querySelector('.mm-faces__count'), barEl = stage.querySelector('.mm-faces__bar i');
     var inOut = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
     var active = -1, wide = window.matchMedia('(min-width: 900px)');
@@ -286,7 +343,7 @@
       var seg = Math.min(nF - 2, Math.floor(s)), m = inOut(clamp01((s - seg - 0.3) / 0.4));
       var pts = mix(shapes[seg], shapes[seg + 1], m);
       clipEl.style.clipPath = toClip(pts);
-      lineP.setAttribute('points', toPoints(pts));
+      drawOutline(line, pts, win.clientWidth, win.clientHeight);
       layers.forEach(function (im, i) { im.style.opacity = i === seg ? 1 - m : (i === seg + 1 ? m : 0); });
       barEl.style.transform = 'scaleX(' + (s / (nF - 1)).toFixed(4) + ')';
       var a = Math.min(nF - 1, Math.floor(s + 0.5));
