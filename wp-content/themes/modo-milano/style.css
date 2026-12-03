@@ -25,11 +25,15 @@ Text Domain: modo-milano
 	--pad: clamp(20px, 4.2vw, 64px); --gap: clamp(14px, 2vw, 28px);
 	--sec: clamp(88px, 12vh, 150px); --head-h: 76px;
 	--ease: cubic-bezier(.22, .61, .36, 1);
-	--g-lamp: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M6 17 20 4l14 13zM14 36l6-19 6 19z'/></svg>");
-	--g-chair: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><ellipse cx='20' cy='11' rx='9' ry='8'/><path d='M11 20h18M13 36l7-16 7 16'/></svg>");
-	--g-table: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M4 8h32M8 8l12 13L32 8M10 36l10-15 10 15z'/></svg>");
-	--g-circle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><circle cx='20' cy='20' r='12'/></svg>");
-	--g-row: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 318 24' fill='none' stroke='black' stroke-width='1'><circle cx='12' cy='12' r='9'/><path d='M45 21 54 3l9 18zM87 18a9 9 0 0 1 18 0zM129 18 138 3l9 15M129 18a9 3 0 0 0 18 0M180 3l9 9-9 9-9-9zM255 3h18L255 21h18zM297 3h18l-9 18z'/><ellipse cx='222' cy='12' rx='9' ry='6'/></svg>");
+	/* Simboli del depliant HERA (revisione del cliente, 3/12): sedia, lampada, arco; il tavolo non è nel depliant ed è disegnato nello stesso tratto. */
+	--g-lamp: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M20 4 28.8 18.4H11.2ZM17.8 18.4H22.2L25.4 36H14.6Z'/></svg>");
+	--g-chair: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M9.7 36 30.3 4 28 20.3 12.6 20ZM9.7 36H30.3L20 20'/></svg>");
+	--g-arch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M4 36V20A16 16 0 0 1 36 20V36ZM4 36 20 20 36 36'/></svg>");
+	--g-table: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><path d='M5 6H35M9 6 20 21 31 6M20 21 29 36H11Z'/></svg>");
+	--g-circle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='black' stroke-width='1.1'><circle cx='20' cy='20' r='16'/></svg>");
+	--g-trio: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='8 2 98 36' fill='none' stroke='black' stroke-width='1.1'><path d='M9.7 36 30.3 4 28 20.3 12.6 20ZM9.7 36H30.3L20 20M54 4 62.8 18.4H45.2ZM51.8 18.4H56.2L59.4 36H48.6ZM72 36V20A16 16 0 0 1 104 20V36ZM72 36 88 20 104 36'/></svg>");
+	/* La fila del depliant: undici forme che si ripetono per tutta la larghezza */
+	--g-row: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1.5 470.84 35' fill='none' stroke='black' stroke-width='1.25'><path d='M0 32 18.5 0 37 32ZM57.94 0H63.94L71.44 32H50.44ZM84.88 32V16.5A16.5 16.5 0 0 1 117.88 16.5V32ZM84.88 32 101.38 16 117.88 32M131.32 16a16.5 16 0 1 0 33 0a16.5 16 0 1 0-33 0M177.76 0 205.76 16 177.76 32ZM219.2 0H241.2L231.7 32H228.7ZM254.64 0H287.64V15.5A16.5 16.5 0 0 1 254.64 15.5ZM254.64 0 271.14 16 287.64 0M301.08 16a16.5 16 0 1 0 33 0a16.5 16 0 1 0-33 0M376.52 0 347.52 16 376.52 32ZM397.46 0H403.46L410.96 32H389.96ZM457.4 0H440.9A16 16 0 0 0 440.9 32H457.4ZM457.4 0 440.9 16 457.4 32'/></svg>");
 }
 @media (max-width: 899px) { :root { --head-h: 64px; } }
 
@@ -74,8 +78,13 @@ p { margin: 0; text-wrap: pretty; }
 .mm-main figcaption, .mm-main .wp-element-caption { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 12px 0 0; text-align: left; }
 
 /* glifi: le «molte facce» di Hera, a filo come nel depliant */
-.mm-glyphs { border: 0 !important; height: 24px; width: 318px; max-width: 100%; margin: 0 !important; background: var(--ink); opacity: .55; -webkit-mask: var(--g-row) no-repeat left center / contain; mask: var(--g-row) no-repeat left center / contain; }
-:is(.mm-glyph-lamp, .mm-glyph-chair, .mm-glyph-table, .mm-glyph-circle) { --g: var(--g-circle); }
+.mm-glyphs { border: 0 !important; height: 26px; width: 100%; margin: 0 !important; background: var(--ink); opacity: .6; -webkit-mask: var(--g-row) repeat-x left center / auto 100%; mask: var(--g-row) repeat-x left center / auto 100%; }
+/* I tre simboli dei pezzi, la riga di bronzo e la frase del brand: la firma del depliant */
+.mm-trio { border: 0 !important; height: 44px; width: 120px; margin: 0 !important; background: var(--ink); -webkit-mask: var(--g-trio) no-repeat left center / contain; mask: var(--g-trio) no-repeat left center / contain; }
+.mm-signature { display: flex; flex-direction: column; gap: 22px; }
+.mm-tagline { font-size: 13px !important; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink) !important; padding-top: 22px; border-top: 1px solid var(--bronze); max-width: 300px; }
+:is(.mm-glyph-lamp, .mm-glyph-chair, .mm-glyph-table, .mm-glyph-arch, .mm-glyph-circle) { --g: var(--g-circle); }
+.mm-glyph-arch { --g: var(--g-arch); }
 .mm-glyph-lamp { --g: var(--g-lamp); }
 .mm-glyph-chair { --g: var(--g-chair); }
 .mm-glyph-table { --g: var(--g-table); }
@@ -165,20 +174,32 @@ p { margin: 0; text-wrap: pretty; }
 .mm-text { display: flex; flex-direction: column; gap: 22px; }
 .mm-text > .mm-num { margin-bottom: -6px; }
 
-/* hero della home */
-.mm-hero { min-height: calc(100svh - var(--head-h)); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; padding: 40px var(--pad) 56px; }
-.mm-hero__text { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 32px; }
-.mm-hero__text .mm-display { margin-left: -.04em; }
-.mm-hero__img { grid-column: 8 / span 5; margin: 0; }
-.mm-hero__img img { aspect-ratio: 3 / 4; max-height: calc(100svh - var(--head-h) - 140px); width: auto; margin-left: auto; object-fit: cover; }
-.mm-hero__img figcaption { text-align: right; }
-.mm-hero .mm-credit { font-size: 14px; color: var(--ink-2); }
+/* hero della home: «Purity of Geometry» e tutta la collezione insieme, come il collage mandato dal cliente (3/12) */
+.mm-hero { display: flex; flex-direction: column; gap: clamp(18px, 2.6vh, 30px); padding: clamp(20px, 3.4vh, 36px) var(--pad) clamp(40px, 6vh, 64px); }
+.mm-hero__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--gap); row-gap: 14px; }
+.mm-hero__text .mm-crumb { grid-column: 1 / -1; }
+.mm-hero__text .mm-display { font-size: clamp(56px, 8.4vw, 150px); margin-left: -.04em; white-space: nowrap; }
+.mm-hero__go { padding-bottom: .7em; }
+.mm-collage {
+	display: grid; grid-template-columns: 24fr 15fr 23fr 14.5fr 21.5fr; grid-template-rows: repeat(2, minmax(0, 1fr));
+	gap: clamp(6px, .6vw, 10px); height: clamp(340px, calc(100svh - var(--head-h) - 7.6vw - 150px), 760px);
+}
+.mm-collage > figure { margin: 0; min-height: 0; min-width: 0; overflow: hidden; }
+.mm-collage img { width: 100%; height: 100%; object-fit: cover; }
+.mm-collage > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
+.mm-collage > :nth-child(2) { grid-column: 2; grid-row: 1; }
+.mm-collage > :nth-child(3) { grid-column: 2; grid-row: 2; }
+.mm-collage > :nth-child(4) { grid-column: 3; grid-row: 1 / span 2; }
+.mm-collage > :nth-child(5) { grid-column: 4; grid-row: 1; }
+.mm-collage > :nth-child(6) { grid-column: 4; grid-row: 2; }
+.mm-collage > :nth-child(7) { grid-column: 5; grid-row: 1 / span 2; }
 
 /* dichiarazione + filiera */
 .mm-intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 56px; }
 .mm-intro .mm-glyphs { grid-column: 3 / -1; }
 .mm-intro .mm-statement { grid-column: 3 / span 9; max-width: 26ch; }
-.mm-makers { grid-column: 3 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); border-top: 1px solid var(--line); padding-top: 24px; }
+.mm-intro .mm-signature { grid-column: 3 / span 3; }
+.mm-makers { grid-column: 6 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); border-top: 1px solid var(--line); padding-top: 24px; }
 .mm-makers > * { display: flex; flex-direction: column; gap: 6px; }
 .mm-makers p { color: var(--ink-2); font-size: 15.5px; }
 .mm-makers .mm-sub { margin-bottom: 4px; }
@@ -219,7 +240,7 @@ p { margin: 0; text-wrap: pretty; }
 /* indice della collezione (Query Loop) */
 .mm-index-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px; }
 .mm-rows .wp-block-post-template { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.mm-rows .wp-block-post { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, 1.4fr) 132px; align-items: center; gap: var(--gap); padding: 22px 0; border-bottom: 1px solid var(--line); }
+.mm-rows .wp-block-post { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, 1.4fr) auto 132px; align-items: center; gap: var(--gap); padding: 22px 0; border-bottom: 1px solid var(--line); }
 .mm-rows .wp-block-post::before { content: ""; width: 34px; height: 34px; background: var(--ink); -webkit-mask: var(--g) no-repeat center / contain; mask: var(--g) no-repeat center / contain; }
 .mm-rows .wp-block-post-title { font-size: clamp(30px, 3vw, 48px); }
 .mm-rows .wp-block-post-title a { text-decoration: none; }
@@ -242,6 +263,55 @@ p { margin: 0; text-wrap: pretty; }
 .mm-closing { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 32px; align-items: end; }
 .mm-closing > h2 { grid-column: 1 / span 7; }
 .mm-closing > .mm-text { grid-column: 9 / span 4; }
+
+/* I · Form: la cornice prende i simboli del depliant (arco, lampada, cerchio) e la foto cambia con lei.
+   Senza JS, da telefono e con «riduci movimento»: tre finestre in colonna, già nella loro forma.
+   Con JS sul desktop (assets/mm.js): capitolo fermo durante lo scroll, la cornice passa da una forma all'altra. */
+.mm-faces__steps { display: flex; flex-direction: column; gap: clamp(64px, 10vh, 120px); }
+.mm-face { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+.mm-face__img { grid-column: 7 / span 5; margin: 0; position: relative; }
+.mm-face__img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.mm-face__text { grid-column: 1 / span 4; grid-row: 1; display: flex; flex-direction: column; gap: 20px; }
+.mm-face__text p:not(.mm-face__label) { max-width: 38ch; }
+.mm-shape-arch .mm-face__img img { clip-path: inset(0 round 50% 50% 0 0 / 40% 40% 0 0); }
+.mm-shape-lamp .mm-face__img img { clip-path: polygon(50% 0, 100% 45%, 62.5% 45%, 81% 100%, 19% 100%, 37.5% 45%, 0 45%); }
+.mm-shape-circle .mm-face__img img { clip-path: circle(closest-side); }
+.mm-face__label { display: flex; align-items: center; gap: 14px; font-size: 13px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--bronze) !important; }
+.mm-face__label::before { content: ""; flex: none; width: 30px; height: 30px; background: var(--ink); -webkit-mask: var(--g, var(--g-circle)) no-repeat center / contain; mask: var(--g, var(--g-circle)) no-repeat center / contain; }
+.mm-face__links { display: flex; flex-wrap: wrap; gap: 10px 30px; }
+.mm-face__links a { font-size: 15px; color: var(--ink); text-underline-offset: 7px; }
+.mm-face__links a::after { content: " →"; }
+/* il contorno a filo, come i simboli del depliant, a 16px dalla foto */
+.mm-faces__line { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); overflow: visible; pointer-events: none; }
+.mm-faces__line polygon { fill: none; stroke: var(--ink); stroke-opacity: .45; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mm-faces__stage { display: none; }
+.mm-faces.is-pinned .mm-faces__track { height: calc(100svh + 220vh); }
+.mm-faces.is-pinned .mm-faces__sticky {
+	position: sticky; top: 0; height: 100svh; box-sizing: border-box; padding-top: var(--head-h);
+	display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center;
+}
+.mm-faces.is-pinned .mm-faces__steps { grid-column: 1 / span 4; grid-row: 1; position: relative; display: block; height: min(64vh, 560px); }
+.mm-faces.is-pinned .mm-face { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; pointer-events: none; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+.mm-faces.is-pinned .mm-face.is-active { opacity: 1; pointer-events: auto; transform: none; }
+.mm-faces.is-pinned .mm-face__img { display: none; }
+.mm-faces.is-pinned .mm-face__text { width: 100%; }
+.mm-faces.is-pinned .mm-faces__stage { display: block; grid-column: 6 / span 7; grid-row: 1; justify-self: center; }
+.mm-faces__win { position: relative; width: min(36vw, calc((100svh - var(--head-h) - 150px) * .8)); aspect-ratio: 4 / 5; }
+.mm-faces__clip { position: absolute; inset: 0; }
+.mm-faces__clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mm-faces__meta { display: flex; align-items: center; gap: 16px; margin-top: 36px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mm-faces__bar { flex: 1; height: 1px; background: var(--line); position: relative; }
+.mm-faces__bar i { position: absolute; inset: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* III · Light: le due lampade con la loro ombra */
+.mm-light { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 56px; align-items: start; }
+.mm-light > .mm-light__a { grid-column: 1 / span 6; grid-row: 1 / span 2; align-self: end; }
+.mm-light > .mm-light__text { grid-column: 8 / span 4; grid-row: 1; }
+.mm-light > .mm-light__b { grid-column: 9 / span 4; grid-row: 2; }
+.mm-light__text p { max-width: 38ch; }
+
+/* «Enquire» per ogni pezzo nelle liste */
+.mm-enquire { position: relative; z-index: 1; white-space: nowrap; }
 
 /* ==========================================================================
    Pagine dei pezzi e archivio
@@ -294,6 +364,40 @@ p { margin: 0; text-wrap: pretty; }
 .mm-catalogue__excerpt .wp-block-post-excerpt__more-link { font-size: 15px; font-weight: 400; text-underline-offset: 7px; }
 .mm-catalogue__excerpt .wp-block-post-excerpt__more-link::after { content: " →"; }
 .mm-next { display: flex; flex-direction: column; gap: 40px; }
+
+.mm-catalogue__enquire { margin-top: -4px !important; }
+
+/* scheda tecnica: la nota della bozza sotto la tabella */
+.mm-details > .mm-note { grid-column: 7 / span 6; }
+
+/* colori e finiture: campioni ritagliati dalle foto vere, tondi come il cerchio dei simboli */
+.mm-finishes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 40px; align-items: start; }
+.mm-finishes > .mm-text { grid-column: 1 / span 5; }
+.mm-finishes__groups { grid-column: 7 / span 6; display: flex; flex-direction: column; gap: 40px; }
+.mm-finishes__group { display: flex; flex-direction: column; gap: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.mm-swatches { display: flex; flex-wrap: wrap; gap: 28px 36px; }
+.mm-main .mm-swatch { margin: 0; width: 112px; }
+.mm-swatch img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; }
+.mm-main .mm-swatch figcaption { margin-top: 14px; font-size: 14px; color: var(--ink); }
+
+/* galleria: ogni foto del pezzo si apre a tutto schermo (assets/mm.js) */
+.mm-zoom { position: relative; }
+.mm-zoom__btn { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.mm-zoom__btn:focus-visible { outline-offset: -6px; }
+figure.mm-zoom:has(figcaption) .mm-zoom__btn { height: calc(100% - 2.6em); }
+.mm-lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--porcelain); color: var(--ink); overflow: hidden; }
+.mm-lb::backdrop { background: var(--porcelain); }
+.mm-lb__fig { position: absolute; inset: 72px 96px 40px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.mm-lb__fig img { max-width: 100%; max-height: calc(100dvh - 160px); width: auto; height: auto; object-fit: contain; }
+.mm-lb__cap { font-size: 13px; color: var(--ink-2); text-align: center; min-height: 1.5em; }
+.mm-lb__count { position: absolute; left: var(--pad); top: 26px; margin: 0; font-size: 13px; letter-spacing: .14em; color: var(--bronze); font-variant-numeric: tabular-nums; }
+.mm-lb__btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--ink); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .2s, color .2s; }
+.mm-lb__btn:hover { background: var(--ink); color: var(--white); }
+.mm-lb__close { right: var(--pad); top: 14px; }
+.mm-lb__prev, .mm-lb__next { top: 50%; translate: 0 -50%; }
+.mm-lb__prev { left: var(--pad); }
+.mm-lb__next { right: var(--pad); }
+html:has(.mm-lb[open]) { overflow: hidden; }
 
 /* ==========================================================================
    Pagine (Story, Designer, Contact, testi)
@@ -353,10 +457,15 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-js .mm-split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
 	.mm-js .mm-split .w > span { display: inline-block; transform: translateY(105%); transition: transform 1.05s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
 	.mm-js .mm-split.is-in .w > span { transform: none; }
-	.mm-js .mm-hero__img img, .mm-js .mm-piece-hero__img img { animation: mm-settle 1.8s var(--ease) both; }
+	.mm-js .mm-piece-hero__img img { animation: mm-settle 1.8s var(--ease) both; }
+	.mm-js .mm-collage > figure { animation: mm-layer 1.2s var(--ease) both; animation-delay: calc(.12s + var(--k, 0) * 80ms); }
+	.mm-js .mm-collage img { animation: mm-settle 1.8s var(--ease) both; animation-delay: calc(.12s + var(--k, 0) * 80ms); }
+	.mm-collage > :nth-child(2) { --k: 1; } .mm-collage > :nth-child(3) { --k: 2; } .mm-collage > :nth-child(4) { --k: 3; }
+	.mm-collage > :nth-child(5) { --k: 4; } .mm-collage > :nth-child(6) { --k: 5; } .mm-collage > :nth-child(7) { --k: 6; }
 }
 @keyframes mm-settle { from { transform: scale(1.045); } to { transform: none; } }
-.mm-hero__img, .mm-piece-hero__img { overflow: hidden; }
+@keyframes mm-layer { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.mm-piece-hero__img { overflow: hidden; }
 
 /* ==========================================================================
    Tablet e telefono
@@ -374,6 +483,7 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-sec > *, .mm-hero > *, .mm-piece-hero > *, .mm-page-head > * { margin-block: 0 !important; }
 	.mm-main .wp-block-post-content > *, .mm-main > * { margin-block: 0 !important; }
 	.mm-texture > * + *, .mm-index > * + *, .mm-makers-sec > * + *, .mm-others-sec > * + * { margin-top: 40px !important; }
+	.mm-faces > * + * { margin-top: 56px !important; } /* il contorno della prima finestra sporge di 16px */
 	.mm-others { margin-top: 0; }
 	.mm-page-head { padding: 48px var(--pad) 0; row-gap: 22px; }
 	.mm-archive-head { padding-bottom: var(--sec); }
@@ -390,10 +500,35 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-foot__grid { margin: 40px 0 48px; }
 	.mm-mark--foot { font-size: 20px; }
 	.mm-foot { padding-bottom: 96px; } /* l'ultima riga non finisce sotto «torna su» */
-	.mm-hero__text, .mm-hero__img, .mm-piece-hero__text, .mm-piece-hero__img { grid-column: 1 / -1; }
-	.mm-hero__img img, .mm-piece-hero__img img { width: 100%; max-height: none; aspect-ratio: 4 / 5; }
-	.mm-hero__img figcaption { text-align: left; }
+	.mm-piece-hero__text, .mm-piece-hero__img { grid-column: 1 / -1; }
+	.mm-piece-hero__img img { width: 100%; max-height: none; aspect-ratio: 4 / 5; }
+	/* collage da telefono: le tre foto intere dei pezzi; i dettagli restano al desktop */
+	.mm-hero { padding-top: 24px; gap: 28px; }
+	.mm-hero__text { grid-template-columns: minmax(0, 1fr); }
+	.mm-hero__text .mm-display { white-space: normal; font-size: clamp(52px, 15.5vw, 104px); }
+	.mm-hero__go { padding-bottom: 0; }
+	.mm-collage { grid-template-columns: 1.15fr 1fr; height: auto; aspect-ratio: 5 / 6; }
+	.mm-collage > :nth-child(4) { grid-column: 1; grid-row: 1 / span 2; }
+	.mm-collage > :nth-child(1) { grid-column: 2; grid-row: 1; }
+	.mm-collage > :nth-child(7) { grid-column: 2; grid-row: 2; }
+	.mm-collage > :is(:nth-child(2), :nth-child(3), :nth-child(5), :nth-child(6)) { display: none; }
+	.mm-collage > :nth-child(1) { --k: 1; } .mm-collage > :nth-child(7) { --k: 2; } .mm-collage > :nth-child(4) { --k: 0; }
+	.mm-intro .mm-signature { grid-column: 1 / -1; }
+	.mm-faces__steps { gap: 72px; }
+	.mm-face { row-gap: 40px; }
+	.mm-face > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+	.mm-face__img { width: min(100% - 32px, 440px); justify-self: center; }
+	.mm-light { row-gap: 32px; }
+	.mm-light > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+	.mm-light > .mm-light__b { width: 70%; justify-self: end; }
+	.mm-finishes, .mm-details > .mm-note { row-gap: 32px; }
+	.mm-finishes > *, .mm-details > .mm-note { grid-column: 1 / -1 !important; }
+	.mm-lb__fig { inset: 72px 16px 96px; }
+	.mm-lb__fig img { max-height: calc(100dvh - 200px); }
+	.mm-lb__prev, .mm-lb__next { top: auto; bottom: 28px; translate: none; }
+	.mm-lb__next { right: auto; left: calc(var(--pad) + 64px); }
 	.mm-intro .mm-glyphs, .mm-intro .mm-statement, .mm-makers { grid-column: 1 / -1; }
+	.mm-glyphs { height: 22px; }
 	.mm-makers { grid-template-columns: 1fr; }
 	.mm-chapter > *, .mm-chapter--flip > *, .mm-mirror > *, .mm-designer > *, .mm-closing > *, .mm-details > *, .mm-contact > *, .mm-gallery > *, .mm-page-head > *, .mm-page-head > .mm-lede { grid-column: 1 / -1 !important; grid-row: auto !important; }
 	.mm-chapter > .mm-chapter__aside { width: 60%; justify-self: end; }
@@ -409,6 +544,8 @@ p { margin: 0; text-wrap: pretty; }
 	.mm-rows .wp-block-post-featured-image img { width: 84px; }
 	.mm-rows .wp-block-post-title { grid-column: 2; grid-row: 1; }
 	.mm-rows .wp-block-post-excerpt { grid-column: 2; grid-row: 2; }
+	.mm-rows .wp-block-post > p:has(.mm-enquire) { grid-column: 2; grid-row: 3; }
+	.mm-rows .wp-block-post::before, .mm-rows .wp-block-post-featured-image { grid-row: 1 / span 3; align-self: start; }
 	.mm-catalogue__list > .wp-block-post > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
 	.mm-catalogue { padding-bottom: var(--sec); }
 	.mm-catalogue__list { gap: 64px; }

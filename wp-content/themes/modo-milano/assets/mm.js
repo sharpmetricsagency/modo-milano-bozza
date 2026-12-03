@@ -1,4 +1,5 @@
-/* Modo Milano: testata che segue la luce, titoli parola per parola, immagini «a strati». */
+/* Modo Milano: testata che segue la luce, titoli parola per parola, immagini «a strati»,
+   cornice che cambia forma (capitolo Form della home), galleria a schermo intero nelle pagine dei pezzi. */
 (function () {
   var doc = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,6 +53,121 @@
   }
   onScroll();
 
+  /* ---- Galleria delle pagine dei pezzi: ogni foto si apre a tutto schermo ----
+     Fondo chiaro come la pagina (niente nero), frecce e tasti ← →, scorrimento col dito, Esc per chiudere. */
+  var lbImgs = Array.prototype.slice.call(document.querySelectorAll('.single-mm_piece .mm-piece-hero__img img, .single-mm_piece .mm-content :is(.mm-gallery, .mm-mirror) img'));
+  if (lbImgs.length && window.HTMLDialogElement) {
+    var arrow = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
+    var dlg = document.createElement('dialog');
+    dlg.className = 'mm-lb';
+    dlg.setAttribute('aria-label', 'Photos');
+    dlg.innerHTML = '<p class="mm-lb__count" aria-live="polite"></p><figure class="mm-lb__fig"><img alt=""><figcaption class="mm-lb__cap"></figcaption></figure>' +
+      '<button type="button" class="mm-lb__btn mm-lb__prev" aria-label="Previous photo">' + arrow('M19 12H5M11 6l-6 6 6 6') + '</button>' +
+      '<button type="button" class="mm-lb__btn mm-lb__next" aria-label="Next photo">' + arrow('M5 12h14M13 6l6 6-6 6') + '</button>' +
+      '<button type="button" class="mm-lb__btn mm-lb__close" aria-label="Close" autofocus>' + arrow('M6 6l12 12M18 6 6 18') + '</button>';
+    document.body.appendChild(dlg);
+    var big = dlg.querySelector('img'), cap = dlg.querySelector('.mm-lb__cap'), cnt = dlg.querySelector('.mm-lb__count'), at = 0;
+    var largest = function (img) {
+      var best = img.currentSrc || img.src, bw = 0;
+      (img.getAttribute('srcset') || '').split(',').forEach(function (c) {
+        var part = c.trim().split(/\s+/), w = parseInt(part[1], 10);
+        if (part[0] && w > bw) { bw = w; best = part[0]; }
+      });
+      return best;
+    };
+    var show = function (i) {
+      at = (i + lbImgs.length) % lbImgs.length;
+      var im = lbImgs[at], fig = im.closest('figure'), fc = fig && fig.querySelector('figcaption');
+      big.src = largest(im);
+      big.alt = im.alt;
+      cap.textContent = fc ? fc.textContent : '';
+      cnt.textContent = (at + 1 < 10 ? '0' : '') + (at + 1) + ' / ' + (lbImgs.length < 10 ? '0' : '') + lbImgs.length;
+    };
+    lbImgs.forEach(function (im, i) {
+      var fig = im.closest('figure') || im.parentNode;
+      fig.classList.add('mm-zoom');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mm-zoom__btn';
+      b.setAttribute('aria-label', 'Enlarge photo' + (im.alt ? ': ' + im.alt : ''));
+      b.addEventListener('click', function () { show(i); dlg.showModal(); });
+      fig.appendChild(b);
+    });
+    dlg.querySelector('.mm-lb__prev').addEventListener('click', function () { show(at - 1); });
+    dlg.querySelector('.mm-lb__next').addEventListener('click', function () { show(at + 1); });
+    dlg.querySelector('.mm-lb__close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+    });
+    // un clic fuori dalla foto chiude
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('mm-lb__fig')) dlg.close(); });
+    var x0 = null;
+    dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 48) show(at + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+
+  /* ---- I · Form: la cornice prende i simboli del depliant ----
+     Le forme sono poligoni con lo stesso numero di punti, tutti partono dall'alto al centro in senso orario:
+     così una si trasforma nell'altra. Coordinate da 0 a 1 in una cornice 4:5. */
+  var faces = document.querySelector('.mm-faces');
+  var facesSteps = faces ? Array.prototype.slice.call(faces.querySelectorAll('.mm-face')) : [];
+  var NP = 96, HALF = Math.PI / 2;
+  var resample = function (pts) {
+    var L = [0], tot = 0, i;
+    for (i = 1; i <= pts.length; i++) {
+      var a = pts[i - 1], b = pts[i % pts.length];
+      tot += Math.hypot(b[0] - a[0], (b[1] - a[1]) * 1.25);
+      L.push(tot);
+    }
+    var out = [], j = 0;
+    for (var k = 0; k < NP; k++) {
+      var d = k / NP * tot;
+      while (L[j + 1] < d) j++;
+      var p = pts[j], q = pts[(j + 1) % pts.length], t = (d - L[j]) / ((L[j + 1] - L[j]) || 1);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+    return out;
+  };
+  var arc = function (cx, cy, rx, ry, a0, a1, n) {
+    var o = [];
+    for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; o.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+    return o;
+  };
+  var SHAPES = {
+    // arco con i lati dritti: la sedia vista dall'alto
+    arch: resample(arc(0.5, 0.4, 0.5, 0.4, -HALF, 0, 24).concat([[1, 1], [0, 1]], arc(0.5, 0.4, 0.5, 0.4, Math.PI, Math.PI + HALF, 24))),
+    // la lampada: paralume a triangolo sopra la base a trapezio
+    lamp: resample([[0.5, 0], [1, 0.45], [0.625, 0.45], [0.81, 1], [0.19, 1], [0.375, 0.45], [0, 0.45]]),
+    // il cerchio della fila del depliant (un cerchio vero, non un'ellisse)
+    circle: resample(arc(0.5, 0.5, 0.5, 0.4, -HALF, 3 * HALF, 64))
+  };
+  var shapeOf = function (st) { var m = st.className.match(/mm-shape-(\w+)/); return SHAPES[m && m[1]] || SHAPES.circle; };
+  var mix = function (a, b, t) { return a.map(function (p, i) { return [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t]; }); };
+  var toClip = function (pts) { return 'polygon(' + pts.map(function (p) { return (p[0] * 100).toFixed(2) + '% ' + (p[1] * 100).toFixed(2) + '%'; }).join(',') + ')'; };
+  var toPoints = function (pts) { return pts.map(function (p) { return (p[0] * 100).toFixed(2) + ',' + (p[1] * 100).toFixed(2); }).join(' '); };
+  var outline = function (pts) {
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), pg = document.createElementNS(NS, 'polygon');
+    svg.setAttribute('class', 'mm-faces__line');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    pg.setAttribute('points', toPoints(pts));
+    svg.appendChild(pg);
+    return svg;
+  };
+  // Il contorno a filo anche sulle finestre ferme (telefono, «riduci movimento»).
+  facesSteps.forEach(function (st) {
+    var fig = st.querySelector('.mm-face__img');
+    if (fig) fig.appendChild(outline(shapeOf(st)));
+  });
+
   if (reduce || !('IntersectionObserver' in window)) return;
 
   /* ---- Titoli parola per parola: il testo intero resta come nome accessibile ---- */
@@ -81,7 +197,7 @@
   var main = document.querySelector('.mm-main');
   if (!main) return;
   main.querySelectorAll('figure.wp-block-image, .wp-block-post-featured-image, .mm-others img').forEach(function (el) {
-    if (el.closest('.mm-hero, .mm-piece-hero')) return;
+    if (el.closest('.mm-hero, .mm-piece-hero, .mm-faces')) return;
     (el.tagName === 'IMG' ? el.parentNode : el).classList.add('mm-reveal');
   });
   main.querySelectorAll('.mm-sec :is(p, h2, h3, .wp-block-buttons, .wp-block-table, .wp-block-quote, .mm-timeline, .mm-glyphs, .mm-form, .mm-others)').forEach(function (el) {
@@ -131,6 +247,78 @@
       el.classList.add('mm-rise'); el.style.setProperty('--d', (0.45 + k * 0.12) + 's');
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { el.classList.add('is-in'); }); });
     });
+  }
+
+
+  /* ---- I · Form sul desktop: capitolo fermo, la cornice passa dall'arco alla lampada al cerchio ----
+     La sezione si allunga (220% dello schermo di scroll) e il contenuto resta fermo con position: sticky. */
+  if (faces && facesSteps.length > 1) {
+    var stepsWrap = faces.querySelector('.mm-faces__steps');
+    var track = document.createElement('div'), sticky = document.createElement('div'), stage = document.createElement('div');
+    track.className = 'mm-faces__track';
+    sticky.className = 'mm-faces__sticky';
+    stage.className = 'mm-faces__stage';
+    stage.setAttribute('aria-hidden', 'true');
+    var nF = facesSteps.length;
+    stage.innerHTML = '<div class="mm-faces__win"><div class="mm-faces__clip"></div></div><div class="mm-faces__meta"><span class="mm-faces__count">01</span><span class="mm-faces__bar"><i></i></span><span>0' + nF + '</span></div>';
+    stepsWrap.parentNode.insertBefore(track, stepsWrap);
+    track.appendChild(sticky);
+    sticky.appendChild(stepsWrap);
+    sticky.appendChild(stage);
+    var clipEl = stage.querySelector('.mm-faces__clip'), win = stage.querySelector('.mm-faces__win');
+    var shapes = facesSteps.map(shapeOf), layers = [];
+    facesSteps.forEach(function (st, i) {
+      var src = st.querySelector('img');
+      if (!src) return;
+      var c = src.cloneNode(true);
+      c.removeAttribute('class'); c.removeAttribute('loading'); c.alt = '';
+      c.style.opacity = i ? '0' : '1';
+      clipEl.appendChild(c);
+      layers.push(c);
+    });
+    var line = outline(shapes[0]);
+    win.appendChild(line);
+    var lineP = line.querySelector('polygon'), countEl = stage.querySelector('.mm-faces__count'), barEl = stage.querySelector('.mm-faces__bar i');
+    var inOut = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
+    var active = -1, wide = window.matchMedia('(min-width: 900px)');
+    var render = function (s) {
+      var seg = Math.min(nF - 2, Math.floor(s)), m = inOut(clamp01((s - seg - 0.3) / 0.4));
+      var pts = mix(shapes[seg], shapes[seg + 1], m);
+      clipEl.style.clipPath = toClip(pts);
+      lineP.setAttribute('points', toPoints(pts));
+      layers.forEach(function (im, i) { im.style.opacity = i === seg ? 1 - m : (i === seg + 1 ? m : 0); });
+      barEl.style.transform = 'scaleX(' + (s / (nF - 1)).toFixed(4) + ')';
+      var a = Math.min(nF - 1, Math.floor(s + 0.5));
+      if (a !== active) {
+        active = a;
+        facesSteps.forEach(function (st, i) { st.classList.toggle('is-active', i === a); });
+        countEl.textContent = '0' + (a + 1);
+      }
+    };
+    var range = function () { return Math.max(1, track.offsetHeight - sticky.offsetHeight); };
+    var update = function () {
+      if (!faces.classList.contains('is-pinned')) return;
+      render(clamp01(-track.getBoundingClientRect().top / range()) * (nF - 1));
+    };
+    var setMode = function () {
+      faces.classList.toggle('is-pinned', wide.matches);
+      if (!wide.matches) { active = -1; facesSteps.forEach(function (st) { st.classList.remove('is-active'); }); }
+      update();
+    };
+    // Con la tastiera: il link di un passo porta il capitolo a quel passo.
+    facesSteps.forEach(function (st, i) {
+      st.addEventListener('focusin', function () {
+        if (!faces.classList.contains('is-pinned') || i === active) return;
+        var top = window.scrollY + track.getBoundingClientRect().top + Math.min(0.98, Math.max(0.02, i / (nF - 1))) * range();
+        window.scrollTo({ top: top, behavior: 'auto' });
+      });
+    });
+    var fq = false;
+    window.addEventListener('scroll', function () { if (!fq) { fq = true; window.requestAnimationFrame(function () { fq = false; update(); }); } }, { passive: true });
+    window.addEventListener('resize', update);
+    if (wide.addEventListener) wide.addEventListener('change', setMode);
+    setMode();
   }
 
   /* ---- Movimento legato allo scroll ----
