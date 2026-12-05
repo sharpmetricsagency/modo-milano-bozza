@@ -7,7 +7,7 @@
 
   /* ---- La testata prende il colore del fondo nel punto in cui si trova ----
      Stessi passaggi del gradiente del body in style.css. */
-  var stops = [[0, [231, 221, 204]], [0.28, [239, 232, 220]], [0.52, [247, 243, 236]], [0.72, [252, 251, 248]], [0.88, [255, 255, 255]], [1, [255, 255, 255]]];
+  var stops = [[0, [232, 228, 221]], [0.28, [239, 237, 232]], [0.52, [247, 246, 243]], [0.72, [252, 251, 250]], [0.88, [255, 255, 255]], [1, [255, 255, 255]]];
   function colorAt(t) {
     for (var i = 1; i < stops.length; i++) {
       if (t <= stops[i][0]) {
